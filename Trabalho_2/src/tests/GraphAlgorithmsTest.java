@@ -281,6 +281,14 @@ public class GraphAlgorithmsTest {
         check("Ford-Fulkerson (Lucky Puck): corte mínimo c(S, T) = 23", equal(r.minCutCapacity(), 23));
         FordFulkerson.Result la = FordFulkerson.run(copy(ex.graph(), false), ex.source(), ex.sink());
         check("Ford-Fulkerson: mesmo resultado sobre LA", equal(la.maxFlow(), 23));
+
+        // Rede do slide "Fluxo Máximo - Outro Exemplo": fluxo máximo 10 = 5 + 2 + 2 + 1.
+        // O slide também mostra o corte ({0, 4, 1}, {3, 2, 5}) com capacidade 3 + 5 + 2 = 10.
+        Example slide = ExampleGraphs.flowNetworkSlide();
+        FordFulkerson.Result rs = FordFulkerson.run(slide.graph(), slide.source(), slide.sink());
+        check("Ford-Fulkerson (slide Outro Exemplo): fluxo máximo = 10", equal(rs.maxFlow(), 10));
+        check("Ford-Fulkerson (slide Outro Exemplo): fluxo válido", rs.isValidFlow());
+        check("Ford-Fulkerson (slide Outro Exemplo): corte mínimo c(S, T) = 10", equal(rs.minCutCapacity(), 10));
     }
 
     private static void testFlowRejects() {

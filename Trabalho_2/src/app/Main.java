@@ -200,10 +200,11 @@ public final class Main {
     }
 
     private static void runFordFulkerson() {
-        Example ex = ExampleGraphs.flowNetwork();
-        header(FordFulkerson.NAME, ex);
-        FordFulkerson.Result r = timed(() -> FordFulkerson.run(ex.graph(), ex.source(), ex.sink()));
-        System.out.print(r);
+        for (Example ex : new Example[]{ExampleGraphs.flowNetwork(), ExampleGraphs.flowNetworkSlide()}) {
+            header(FordFulkerson.NAME, ex);
+            FordFulkerson.Result r = timed(() -> FordFulkerson.run(ex.graph(), ex.source(), ex.sink()));
+            System.out.print(r);
+        }
     }
 
     /** Opção 10: lê um arquivo do professor e roda Bellman-Ford e Dijkstra em LA e em MA (uma execução cada). */

@@ -88,6 +88,21 @@ public final class ExampleGraphs {
                 g, index(g, "s"), index(g, "t"));
     }
 
+    /**
+     * Ford-Fulkerson: rede do slide "Fluxo Máximo - Outro Exemplo" (matriz de capacidades 6×6,
+     * vértices 0 a 5); s = 0, t = 5, fluxo máximo 10. MA.
+     */
+    public static Example flowNetworkSlide() {
+        IGraph g = build(true, GraphType.DIRECTED,
+                new String[]{"0", "1", "2", "3", "4", "5"},
+                new String[][]{
+                        {"0", "1", "7"}, {"0", "4", "4"}, {"1", "2", "5"}, {"1", "3", "3"},
+                        {"2", "5", "8"}, {"3", "2", "3"}, {"3", "5", "5"}, {"4", "1", "3"},
+                        {"4", "3", "2"}});
+        return new Example("Rede de fluxo do slide \"Fluxo Máximo - Outro Exemplo\"",
+                "dirigido, matriz de capacidades 6×6; s = 0, t = 5", g, index(g, "0"), index(g, "5"));
+    }
+
     /** Bellman-Ford: grafo dirigido com pesos negativos e sem ciclo negativo (Cormen); origem s. */
     public static Example bellmanFord(boolean matrix) {
         IGraph g = build(matrix, GraphType.DIRECTED,
