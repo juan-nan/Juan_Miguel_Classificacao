@@ -16,9 +16,9 @@ Trabalho em dupla (**Miguel** e **Juan**) · Peso 18% · Algoritmos e Classifica
 | Experimento final com a máquina ociosa | Miguel | ⏳ Pendente |
 | (Bônus) Ocupação de memória | Miguel | ⏳ Pendente |
 | Artigo: introdução, fundamentação, metodologia + slides | Miguel | ⏳ Pendente |
-| BFS, DFS, Ord. Topológica, Kruskal, Prim, Ford-Fulkerson | Juan | ⏳ Não iniciado |
-| Grafos de exemplo + menu interativo | Juan | ⏳ Não iniciado |
-| Boxplots + testes estatísticos | Juan | ⏳ Não iniciado (o CSV já está disponível) |
+| BFS, DFS, Ord. Topológica, Kruskal, Prim, Ford-Fulkerson | Juan | ✅ Implementado (`tests.GraphAlgorithmsTest`); falta compilar e rodar os testes |
+| Grafos de exemplo + menu interativo | Juan | ✅ Implementado (`examples.ExampleGraphs`, `app.Main`); falta rodar |
+| Boxplots + testes estatísticos | Juan | ✅ Script pronto (`analise/analise.py`); rodar de novo com o CSV final |
 | Artigo: resultados, discussão, ameaças, conclusão + slides | Juan | ⏳ Não iniciado |
 
 ### Arquivos já prontos
@@ -27,7 +27,11 @@ Trabalho em dupla (**Miguel** e **Juan**) · Peso 18% · Algoritmos e Classifica
 src/graph/        GraphType, Vertex, Edge, IGraph, AdjListGraph, AdjMatrixGraph, GraphReader, GraphPrinter
 src/algorithms/   BellmanFord, Dijkstra, FloydWarshall, IndexedMinPQ, ShortestPathResult
 src/experiment/   ExperimentRunner
-src/tests/        CorrectnessTest
+src/tests/        CorrectnessTest, GraphAlgorithmsTest
+src/algorithms/   BFS, DFS, TopologicalSort, DisjointSet, Kruskal, Prim, MSTResult, FordFulkerson
+src/examples/     ExampleGraphs
+src/app/          Main (menu interativo)
+analise/          analise.py, requirements.txt
 resultados/       resultados_experimento.csv (600 medições), log_experimento.txt
 ```
 
@@ -245,28 +249,28 @@ Os valores batem com a fórmula: o grafo "D = 1,0" tem só ~63% das arestas poss
 ## Juan — Demais Algoritmos + Menu + Análise
 
 ### Grafos de exemplo
-- [ ] DAG (para a Ordenação Topológica)
-- [ ] Grafo não-orientado ponderado (para Kruskal e Prim)
-- [ ] Rede de fluxo com fonte e sumidouro (para Ford-Fulkerson)
-- [ ] Exemplos pequenos para BFS e DFS
+- [x] DAG (para a Ordenação Topológica): roupas do professor Bumstead
+- [x] Grafo não-orientado ponderado (para Kruskal e Prim): exemplo do Cormen, AGM de peso 37
+- [x] Rede de fluxo com fonte e sumidouro (para Ford-Fulkerson): Lucky Puck, fluxo máximo 23
+- [x] Exemplos pequenos para BFS e DFS (e também para Bellman-Ford, Dijkstra e Floyd-Warshall, usados no menu)
 
 ### Algoritmos
-- [ ] `BFS` — Busca em Largura (LA)
-- [ ] `DFS` — Busca em Profundidade (LA)
-- [ ] `TopologicalSort` — Ordenação Topológica (LA, via DFS)
-- [ ] `Kruskal` (LA + floresta de conjuntos disjuntos com união pelo posto e compressão de caminho)
-- [ ] `Prim` (LA + fila de prioridade mínima; pode usar a `algorithms.IndexedMinPQ` já pronta, com INSERE / EXTRAI-MIN / DIMINUI-CHAVE)
-- [ ] `FordFulkerson` (MA de capacidades + matriz de fluxo `f[][]` separada, porque o peso de `Edge` é `final`)
+- [x] `BFS` — Busca em Largura (LA)
+- [x] `DFS` — Busca em Profundidade (LA), com classificação das arestas T/B/F/C
+- [x] `TopologicalSort` — Ordenação Topológica (LA, via DFS); rejeita grafo com ciclo
+- [x] `Kruskal` (LA + floresta de conjuntos disjuntos com união pelo posto e compressão de caminho)
+- [x] `Prim` (LA + fila de prioridade mínima; pode usar a `algorithms.IndexedMinPQ` já pronta, com INSERE / EXTRAI-MIN / DIMINUI-CHAVE)
+- [x] `FordFulkerson` (MA de capacidades + matriz de fluxo `f[][]` separada, porque o peso de `Edge` é `final`)
 
 ### Programa
-- [ ] Menu interativo: para cada opção, mostra o grafo de entrada, o nome do algoritmo, a saída e o tempo de execução
+- [x] Menu interativo: para cada opção, mostra o grafo de entrada, o nome do algoritmo, a saída e o tempo de execução
 
 ### Análise
-- [ ] Script Python com os boxplots por algoritmo × representação × configuração (dá para reaproveitar o `graficos.py` do TP1)
-- [ ] Tabela com a densidade nominal × densidade real de cada grafo (os valores já estão em "Cuidados com o GTgraph"), citada no artigo na metodologia e nas ameaças à validade
-- [ ] Teste de normalidade (Shapiro-Wilk)
-- [ ] Teste estatístico (ANOVA de 2 fatores / t ou Mann-Whitney / Wilcoxon)
-- [ ] Decisão sobre H0' (Fator A: LA × MA) e H0'' (Fator B: Ɛ × Ɗ)
+- [x] Script Python com os boxplots por algoritmo × representação × configuração (dá para reaproveitar o `graficos.py` do TP1)
+- [x] Tabela com a densidade nominal × densidade real de cada grafo (os valores já estão em "Cuidados com o GTgraph"), citada no artigo na metodologia e nas ameaças à validade
+- [x] Teste de normalidade (Shapiro-Wilk)
+- [x] Teste estatístico: Mann-Whitney (principal), Wilcoxon pareado por arquivo e ANOVA de 2 fatores em log(tempo) com |V| como bloco
+- [ ] Decisão sobre H0' (Fator A: LA × MA) e H0'' (Fator B: Ɛ × Ɗ): o script escreve a decisão em `analise/saida/relatorio_estatistico.md`; falta rodar com o CSV final
 
 ### Artigo / Apresentação
 - [ ] Resultados (boxplots e tabelas)
@@ -287,11 +291,22 @@ javac -encoding UTF-8 -d out $(find src -name '*.java')
 
 # testes de corretude
 java -cp out tests.CorrectnessTest
+java -cp out tests.GraphAlgorithmsTest
+
+# menu interativo (ou "todos" para rodar os exemplos 1–9 sem interação)
+java -cp out app.Main
 
 # experimento (cerca de 3 min; feche outros programas antes)
 java -Xms2g -Xmx2g -cp out experiment.ExperimentRunner
 #   opções: --runs 10 --warmup 5 --warmup-ms 1000 --source 1 --seed 2026
 #           --dir RandomGraphSamples --out resultados/resultados_experimento.csv
+```
+
+Análise (gera boxplots, tabelas e `relatorio_estatistico.md` em `analise/saida/`):
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r analise/requirements.txt
+.venv/bin/python analise/analise.py resultados/resultados_experimento.csv analise/saida
 ```
 
 Colunas do CSV: `arquivo, vertices, arestas_arquivo, arestas_distintas, densidade_nominal, densidade_real, grupo (esparso/intermediario/denso), algoritmo, representacao (LA/MA), ordem_bloco, execucao, tempo_ns, tempo_ms`.
