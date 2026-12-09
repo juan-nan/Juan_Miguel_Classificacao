@@ -50,6 +50,12 @@ public class TrieTest {
         t.put("she");
         check("inserir \"she\" de novo não aumenta size()", t.size() == 5);
 
+        // 8. contains: só palavras completas, não prefixos
+        check("contains(\"she\") e contains(\"shells\") -> true", t.contains("she") && t.contains("shells"));
+        check("contains(\"shel\") (só prefixo) -> false", !t.contains("shel"));
+        check("contains(\"shot\") (caminho não existe) -> false", !t.contains("shot"));
+        check("contains(\"\") -> false", !t.contains(""));
+
         System.out.println();
         System.out.println(passou + " testes passaram, " + falhou + " falharam");
     }

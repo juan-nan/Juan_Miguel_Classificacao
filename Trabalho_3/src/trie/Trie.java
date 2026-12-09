@@ -35,6 +35,15 @@ public class Trie {
         }
     }
 
+    /** A palavra está na Trie? (só letras minúsculas de 'a' a 'z') */
+    public boolean contains(String palavra) {
+        Node x = root;
+        for (int i = 0; i < palavra.length() && x != null; i++) {
+            x = x.next[palavra.charAt(i) - 'a'];
+        }
+        return x != null && x.fimDePalavra;
+    }
+
     /** Até {@code limite} palavras que começam com {@code prefixo}, em ordem alfabética. */
     public List<String> keysWithPrefix(String prefixo, int limite) {
         List<String> result = new ArrayList<>();
