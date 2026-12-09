@@ -2,120 +2,57 @@ package app;
 
 import trie.Trie;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Scanner;
 
-
+/**
+ * Autocomplete de palavras em inglês: o usuário digita um prefixo e vê até 10 sugestões.
+ * Execução, a partir da pasta Trabalho_3: java -cp out app.Main [arquivo_de_palavras]
+ */
 public class Main {
 
-    static final String DEFAULT_FILE = "dados/words_alpha.txt";
-    static final int DEFAULT_LIMIT = 10;
-    static final int MAX_LIMIT = 1000;
+    private static final int LIMITE = 10;
 
     public static void main(String[] args) throws IOException {
-        Path file = Paths.get(args.length > 0 ? args[0] : DEFAULT_FILE);
+        Path file = Paths.get(args.length > 0 ? args[0] : "dados/words_alpha.txt");
         if (!Files.isReadable(file)) {
-            System.err.println("Arquivo de palavras não encontrado: " + file.toAbsolutePath());
-            System.err.println("Uso: java -cp out app.Main [arquivo_de_palavras]");
-            System.exit(1);
+            System.out.println("Arquivo de palavras não encontrado: " + file);
+            System.out.println("Rode o programa a partir da pasta Trabalho_3.");
+            return;
         }
 
-        System.out.println("=== Autocomplete com Trie ===");
         System.out.println("Carregando " + file + " ...");
+        Trie trie = DictionaryLoader.load(file);
+        System.out.println(trie.size() + " palavras carregadas.");
 
-        long t0 = System.nanoTime();
-        DictionaryLoader.Result lido = DictionaryLoader.read(file);
-        Trie trie = new Trie();
-        DictionaryLoader.fill(trie, lido.words());
-        long t1 = System.nanoTime();
-
-        System.out.printf("%,d linhas lidas, %,d palavras na Trie (%,d linhas vazias e %,d inválidas descartadas)%n",
-                lido.totalLines(), trie.size(), lido.emptyLines(), lido.invalidLines());
-        System.out.printf("Tempo de carga: %.1f ms%n", (t1 - t0) / 1e6);
-        System.out.println();
-        printHelp();
-
-        int limit = DEFAULT_LIMIT;
-        BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+        Scanner in = new Scanner(System.in);
         while (true) {
-            System.out.print("\nprefixo> ");
-            System.out.flush();
-            String line = in.readLine();
-            if (line == null) {                    // fim da entrada (Ctrl+D)
-                System.out.println();
+            System.out.print("\nDigite o começo de uma palavra (ou \"sair\"): ");
+            if (!in.hasNextLine()) {
                 break;
             }
-            String input = DictionaryLoader.normalize(line);
+            String prefixo = DictionaryLoader.normalize(in.nextLine());
 
-            if (input.equals("sair")) {
+            if (prefixo.equals("sair")) {
                 break;
             }
-            if (input.isEmpty()) {
-                System.out.println("Digite o começo de uma palavra (ou \"sair\").");
-                continue;
-            }
-            if (input.equals(":ajuda")) {
-                printHelp();
-                continue;
-            }
-            if (input.startsWith(":n")) {
-                limit = parseLimit(input, limit);
-                continue;
-            }
-            if (!DictionaryLoader.isValid(input)) {
-                System.out.println("Use só letras de a a z (sem espaço, hífen, número ou acento).");
+            if (!DictionaryLoader.isValid(prefixo)) {
+                System.out.println("Use só letras de a a z.");
                 continue;
             }
 
-            long s0 = System.nanoTime();
-            List<String> sugestoes = trie.keysWithPrefix(input, limit);
-            long s1 = System.nanoTime();
-
+            List<String> sugestoes = trie.keysWithPrefix(prefixo, LIMITE);
             if (sugestoes.isEmpty()) {
-                System.out.println("Nenhuma palavra encontrada com o prefixo \"" + input + "\".");
+                System.out.println("Nenhuma palavra encontrada.");
             } else {
-                for (int i = 0; i < sugestoes.size(); i++) {
-                    System.out.printf("%4d. %s%n", i + 1, sugestoes.get(i));
-                }
-                if (sugestoes.size() == limit) {
-                    System.out.println("      (mostrando as " + limit + " primeiras; use :n para ver mais)");
+                for (String s : sugestoes) {
+                    System.out.println("  " + s);
                 }
             }
-            if (trie.contains(input)) {
-                System.out.println("\"" + input + "\" também é uma palavra completa do dicionário.");
-            }
-            System.out.printf("Tempo da busca: %.3f ms%n", (s1 - s0) / 1e6);
         }
-        System.out.println("Até mais!");
-    }
-
-    private static int parseLimit(String input, int atual) {
-        String n = input.substring(2).strip();
-        try {
-            int novo = Integer.parseInt(n);
-            if (novo < 1 || novo > MAX_LIMIT) {
-                System.out.println("O número de sugestões deve estar entre 1 e " + MAX_LIMIT + ".");
-                return atual;
-            }
-            System.out.println("Agora mostrando até " + novo + " sugestões.");
-            return novo;
-        } catch (NumberFormatException e) {
-            System.out.println("Uso: :n <número>   (ex.: :n 20). Atual: " + atual);
-            return atual;
-        }
-    }
-
-    private static void printHelp() {
-        System.out.println("Comandos:");
-        System.out.println("  <prefixo>   mostra palavras que começam com o prefixo (ex.: pro)");
-        System.out.println("  :n <número> muda o número de sugestões (atual padrão: " + DEFAULT_LIMIT + ")");
-        System.out.println("  :ajuda      mostra estes comandos");
-        System.out.println("  sair        encerra o programa");
     }
 }
