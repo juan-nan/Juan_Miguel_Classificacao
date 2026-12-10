@@ -21,7 +21,6 @@ public class Main {
         Path file = Paths.get(args.length > 0 ? args[0] : "dados/words_alpha.txt");
         if (!Files.isReadable(file)) {
             System.out.println("Arquivo de palavras não encontrado: " + file);
-            System.out.println("Rode o programa a partir da pasta Trabalho_3.");
             return;
         }
 
